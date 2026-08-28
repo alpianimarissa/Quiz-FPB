@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif FPB - Matematika Kelas 5 SD</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- KaTeX CDN for LaTeX rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0fdf4;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Fredoka', cursive;
+        }
+        .nav-btn {
+            transition: all 0.2s ease;
+        }
+        .nav-btn:hover {
+            transform: translateY(-2px);
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:not(:disabled):hover {
+            transform: translateX(4px);
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-16 min-h-screen">
+
+    <!-- Top Header Navigation -->
+    <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <span class="bg-white/20 p-2 rounded-2xl text-2xl">🧠</span>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold leading-tight">Super Kuis FPB Kelas 5 SD</h1>
+                    <p class="text-emerald-100 text-xs">30 Soal Uji Kemampuan FPB & Pembahasan</p>
+                </div>
+            </div>
+
+            <!-- Stats Header Widget -->
+            <div class="flex items-center gap-3 text-xs md:text-sm">
+                <div class="bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/20 flex items-center gap-2">
+                    <span>📊 Terjawab:</span>
+                    <span id="header-progress" class="font-bold text-amber-300">0 / 30</span>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/20 flex items-center gap-2">
+                    <span>⭐ Skor:</span>
+                    <span id="header-score" class="font-bold text-yellow-300">0</span>
+                </div>
+                <button onclick="confirmResetQuiz()" class="bg-rose-500 hover:bg-rose-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition shadow active:scale-95">
+                    🔄 Reset Kuis
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- LEFT PANEL: Question Navigation Grid (4 Cols on lg) -->
+        <aside class="lg:col-span-4 bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-100 h-fit space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="font-bold text-lg text-emerald-900 flex items-center gap-2">
+                    <span>📌</span> Peta Soal (1-30)
+                </h2>
+                <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full" id="nav-status-badge">0 Selesai</span>
+            </div>
+            
+            <p class="text-xs text-slate-500 leading-relaxed">
+                Pilih nomor soal untuk melompat. Jawaban tersimpan otomatis di HP/Komputermu.
+            </p>
+
+            <!-- Grid 1-30 Buttons -->
+            <div id="quiz-nav-grid" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2 pt-1">
+                <!-- Javascript will inject 30 navigation buttons -->
+            </div>
+
+            <!-- Legend Colors -->
+            <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs font-semibold text-slate-600">
+                <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-md bg-slate-200 border border-slate-300"></span>
+                    <span>Belum Diisi</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-md bg-emerald-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                    <span>Benar</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-md bg-rose-500 text-white flex items-center justify-center text-[10px]">✕</span>
+                    <span>Salah</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-md bg-amber-400 ring-2 ring-amber-300"></span>
+                    <span>Sedang Dibuka</span>
+                </div>
+            </div>
+
+            <!-- View Summary Button -->
+            <button onclick="showSummaryModal()" class="w-full bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl shadow transition text-sm flex items-center justify-center gap-2 mt-4">
+                <span>🏆</span> Lihat Rangkuman Hasil Akhir
+            </button>
+        </aside>
+
+        <!-- RIGHT PANEL: Question View (8 Cols on lg) -->
+        <section class="lg:col-span-8 space-y-6">
+
+            <!-- Card Question -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-md border-2 border-emerald-100 relative space-y-6">
+                
+                <!-- Question Header Info -->
+                <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-2">
+                        <span id="question-number-badge" class="bg-emerald-600 text-white font-heading px-3 py-1 rounded-full text-sm font-bold">Soal #1</span>
+                        <span id="question-category-badge" class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full text-xs">Kategori</span>
+                    </div>
+                    <span class="text-xs text-slate-400 font-semibold" id="question-index-indicator">Soal 1 dari 30</span>
+                </div>
+
+                <!-- Question Text -->
+                <div class="space-y-3">
+                    <div id="question-text" class="text-base md:text-lg font-bold text-slate-800 leading-relaxed">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Multiple Choice Options -->
+                <div id="options-container" class="space-y-3">
+                    <!-- Injected by JS -->
+                </div>
+
+                <!-- Explanation Box (Hidden by default, shown after selection) -->
+                <div id="explanation-box" class="hidden rounded-2xl p-5 border-2 transition-all space-y-3">
+                    <div id="explanation-title" class="font-bold flex items-center gap-2 text-base">
+                        <!-- Title injected by JS -->
+                    </div>
+                    <div id="explanation-text" class="text-xs md:text-sm leading-relaxed space-y-2 text-slate-700">
+                        <!-- Explanation injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Footer Navigation inside Question Box -->
+                <div class="flex items-center justify-between pt-4 border-t border-slate-100 gap-3">
+                    <button id="prev-btn" onclick="prevQuestion()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-xl transition text-sm flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                        <span>⬅️</span> Sebelum
+                    </button>
+                    <button id="next-btn" onclick="nextQuestion()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl transition text-sm flex items-center gap-2 shadow shadow-emerald-200 disabled:opacity-40">
+                        Sesudah <span>➡️</span>
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- SUMMARY / SCOREBOARD MODAL -->
+    <div id="summary-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl space-y-6 relative border-4 border-emerald-400 animate-bounce-in">
+            <button onclick="closeSummaryModal()" class="absolute top-4 right-4 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-full w-8 h-8 flex items-center justify-center font-bold">✕</button>
+
+            <div class="text-center space-y-2">
+                <span class="text-5xl">🏆</span>
+                <h2 class="text-2xl font-bold text-slate-800">Rangkuman Hasil Kuis FPB</h2>
+                <p class="text-xs text-slate-500">Hasil pengerjaan kuis interaktifmu sejauh ini</p>
+            </div>
+
+            <!-- Score Summary Cards -->
+            <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
+                    <span class="text-xs text-emerald-700 font-bold block">Benar</span>
+                    <span id="modal-correct-count" class="text-2xl font-bold text-emerald-700">0</span>
+                </div>
+                <div class="bg-rose-50 p-3 rounded-2xl border border-rose-200">
+                    <span class="text-xs text-rose-700 font-bold block">Salah</span>
+                    <span id="modal-incorrect-count" class="text-2xl font-bold text-rose-700">0</span>
+                </div>
+                <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
+                    <span class="text-xs text-amber-800 font-bold block">Belum</span>
+                    <span id="modal-unanswered-count" class="text-2xl font-bold text-amber-800">30</span>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 text-white p-5 rounded-2xl text-center space-y-1">
+                <span class="text-xs text-slate-400 font-bold">SKOR AKHIR</span>
+                <div id="modal-total-score" class="text-4xl font-extrabold text-yellow-400">0 / 100</div>
+                <div id="modal-grade-label" class="text-xs font-semibold text-emerald-300">Semangat! Teruskan Belajarmu!</div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="closeSummaryModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl transition text-sm">
+                    Lanjutkan Mengerjakan
+                </button>
+                <button onclick="confirmResetQuiz()" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-2.5 rounded-xl transition text-sm shadow">
+                    Ulangi Kuis Dari Awal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DATA & APP LOGIC -->
+    <script>
+        // ------------------------------------------------------------------
+        // 30 QUESTIONS DATABASE FOR FPB GRADE 5 SD
+        // ------------------------------------------------------------------
+        const quizData = [
+            // Kategori 1: Faktor & Faktor Persekutuan (1-6)
+            {
+                id: 1,
+                category: "Faktor Bilangan",
+                question: "Manakah daftar bilangan yang merupakan semua <strong>faktor dari $12$</strong>?",
+                options: ["$1, 2, 3, 4, 6, 12$", "$1, 2, 4, 6, 12$", "$2, 3, 4, 6, 12$", "$1, 3, 6, 12$"],
+                answer: 0,
+                explanation: "Faktor dari $12$ adalah bilangan yang habis membagi $12$. Pembagi habis $12$ adalah $1, 2, 3, 4, 6,$ dan $12$."
+            },
+            {
+                id: 2,
+                category: "Faktor Bilangan",
+                question: "Faktor-faktor pembagi habis dari <strong>$20$</strong> adalah...",
+                options: ["$1, 2, 5, 10, 20$", "$1, 2, 4, 5, 10, 20$", "$2, 4, 5, 10, 20$", "$1, 2, 4, 8, 20$"],
+                answer: 1,
+                explanation: "$20$ dapat dibagi habis oleh $1, 2, 4, 5, 10,$ dan $20$. Maka pilihan yang paling lengkap dan benar adalah $1, 2, 4, 5, 10, 20$."
+            },
+            {
+                id: 3,
+                category: "Faktor Persekutuan",
+                question: "Faktor persekutuan (faktor yang sama) dari $12$ dan $18$ adalah...",
+                options: ["$1, 2, 3, 6$", "$1, 2, 4, 6$", "$2, 3, 6, 9$", "$1, 3, 6, 18$"],
+                answer: 0,
+                explanation: "• Faktor $12 = \\{1, 2, 3, 4, 6, 12\\}$<br>• Faktor $18 = \\{1, 2, 3, 6, 9, 18\\}$<br>Angka yang sama (sekutu) adalah $1, 2, 3,$ dan $6$."
+            },
+            {
+                id: 4,
+                category: "Faktor Persekutuan Terbesar",
+                question: "Jika faktor persekutuan dari dua bilangan adalah $\{1, 5\}$, berapakah <strong>FPB</strong> dari kedua bilangan tersebut?",
+                options: ["$1$", "$5$", "$10$", "$15$"],
+                answer: 1,
+                explanation: "FPB adalah Faktor Persekutuan <strong>Terbesar</strong>. Dari anggota faktor persekutuan $\{1, 5\}$, nilai terbesarnya adalah $5$."
+            },
+            {
+                id: 5,
+                category: "Faktor Persekutuan",
+                question: "Di antara pilihan berikut, angka manakah yang merupakan faktor dari $36$, tetapi <strong>BUKAN</strong> merupakan faktor dari $24$?",
+                options: ["$4$", "$6$", "$9$", "$12$"],
+                answer: 2,
+                explanation: "• Faktor $36 = \\{1, 2, 3, 4, 6, 9, 12, 18, 36\\}$<br>• Faktor $24 = \\{1, 2, 3, 4, 6, 8, 12, 24\\}$<br>Angka $9$ adalah faktor dari $36$, namun $24 \\div 9$ tidak habis (ada sisa)."
+            },
+            {
+                id: 6,
+                category: "Faktor Persekutuan Terbesar",
+                question: "Faktor persekutuan dari bilangan $A$ dan $B$ adalah $\{1, 2, 4, 8\}$. Berapakah nilai <strong>FPB</strong> dari $A$ dan $B$?",
+                options: ["$2$", "$4$", "$8$", "$16$"],
+                answer: 2,
+                explanation: "FPB merupakan angka terbesar dalam daftar faktor persekutuan. Nilai terbesar dari $\{1, 2, 4, 8\}$ adalah $8$."
+            },
+
+            // Kategori 2: Bilangan Prima & Faktor Prima (7-12)
+            {
+                id: 7,
+                category: "Bilangan Prima",
+                question: "Di antara bilangan berikut, manakah yang merupakan <strong>bilangan prima</strong>?",
+                options: ["$15$", "$19$", "$21$", "$25$"],
+                answer: 1,
+                explanation: "Bilangan prima hanya punya 2 faktor (1 dan dirinya sendiri). $19$ hanya bisa dibagi 1 dan 19. ($15=3\\times 5$, $21=3\\times 7$, $25=5\\times 5$)."
+            },
+            {
+                id: 8,
+                category: "Bilangan Prima",
+                question: "Berapa banyak bilangan prima yang ada di antara angka <strong>$1$ sampai $10$</strong>?",
+                options: ["$3$ buah", "$4$ buah", "$5$ buah", "$6$ buah"],
+                answer: 1,
+                explanation: "Bilangan prima antara 1-10 adalah $2, 3, 5, 7$. Jadi total ada <strong>4 buah</strong>. (Ingat: Angka 1 bukan bilangan prima)."
+            },
+            {
+                id: 9,
+                category: "Faktor Prima",
+                question: "Faktor-faktor yang bernilai <strong>prima</strong> dari bilangan $30$ adalah...",
+                options: ["$2, 3, 5$", "$1, 2, 3, 5$", "$2, 3, 6$", "$3, 5, 10$"],
+                answer: 0,
+                explanation: "Faktor dari $30 = \\{1, 2, 3, 5, 6, 10, 15, 30\\}$. Di antara faktor tersebut, yang tergolong bilangan prima hanyalah $2, 3,$ dan $5$."
+            },
+            {
+                id: 10,
+                category: "Faktor Prima",
+                question: "Manakah di bawah ini yang <strong>BUKAN</strong> merupakan faktor prima dari $42$?",
+                options: ["$2$", "$3$", "$4$", "$7$"],
+                answer: 2,
+                explanation: "Faktor prima dari $42$ adalah $2, 3, 7$ (karena $2 \\times 3 \\times 7 = 42$). Angka $4$ bukan faktor prima karena 4 dapat dibagi 2."
+            },
+            {
+                id: 11,
+                category: "Bilangan Prima",
+                question: "Satu-satunya <strong>bilangan prima yang bernilai genap</strong> adalah...",
+                options: ["$0$", "$2$", "$4$", "$6$"],
+                answer: 1,
+                explanation: "Angka $2$ adalah satu-satunya bilangan prima genap. Semua bilangan genap lainnya pasti habis dibagi 2 sehingga memiliki lebih dari 2 faktor."
+            },
+            {
+                id: 12,
+                category: "Faktor Prima",
+                question: "Faktor prima dari bilangan $50$ adalah...",
+                options: ["$2$ dan $5$", "$2, 5,$ dan $10$", "$1, 2,$ dan $5$", "$5$ dan $10$"],
+                answer: 0,
+                explanation: "Faktor dari $50 = \\{1, 2, 5, 10, 25, 50\\}$. Di antara faktor tersebut, hanya $2$ dan $5$ yang merupakan bilangan prima."
+            },
+
+            // Kategori 3: Pohon Faktor & Faktorisasi Prima (13-18)
+            {
+                id: 13,
+                category: "Pohon Faktor",
+                question: "Faktorisasi prima dari <strong>$24$</strong> jika dituliskan dalam bentuk pangkat adalah...",
+                options: ["$2^2 \\times 3$", "$2^3 \\times 3$", "$2 \\times 3^2$", "$2^4 \\times 3$"],
+                answer: 1,
+                explanation: "Pembagian pohon faktor $24$:<br>$24 \\div 2 = 12$<br>$12 \\div 2 = 6$<br>$6 \\div 2 = 3$<br>Jadi $24 = 2 \\times 2 \\times 2 \\times 3 = 2^3 \\times 3$."
+            },
+            {
+                id: 14,
+                category: "Pohon Faktor",
+                question: "Faktorisasi prima dari <strong>$45$</strong> adalah...",
+                options: ["$3 \\times 5^2$", "$3^2 \\times 5$", "$3^3 \\times 5$", "$9 \\times 5$"],
+                answer: 1,
+                explanation: "$45$ dibagi prima terkecil 3 $= 15$. $15$ dibagi 3 $= 5$.<br>Faktorisasi prima $= 3 \\times 3 \\times 5 = 3^2 \\times 5$."
+            },
+            {
+                id: 15,
+                category: "FPB Pohon Faktor",
+                question: "Diketahui faktorisasi prima:<br>• $A = 2^2 \\times 3 \\times 5$<br>• $B = 2^3 \\times 3^2$<br>Berapakah FPB dari $A$ dan $B$?",
+                options: ["$2^2 \\times 3 = 12$", "$2^3 \\times 3^2 = 72$", "$2^2 \\times 3 \\times 5 = 60$", "$2^3 \\times 3^2 \\times 5 = 360$"],
+                answer: 0,
+                explanation: "Aturan FPB: Ambil faktor prima yang <strong>SAMA</strong> dengan <strong>PANGKAT TERKECIL</strong>.<br>• Faktor $2$: pilih $2^2$<br>• Faktor $3$: pilih $3^1$<br>• Faktor $5$: abaikan (tidak ada di B).<br>Maka $\\text{FPB} = 2^2 \\times 3 = 4 \\times 3 = 12$."
+            },
+            {
+                id: 16,
+                category: "FPB Pohon Faktor",
+                question: "Faktorisasi prima $18 = 2 \\times 3^2$ dan $27 = 3^3$. Berapakah FPB dari $18$ dan $27$?",
+                options: ["$3$", "$6$", "$9$", "$18$"],
+                answer: 2,
+                explanation: "Faktor prima yang sama hanya angka $3$. Pangkat terkecil untuk 3 adalah $3^2$.<br>$\\text{FPB} = 3^2 = 9$."
+            },
+            {
+                id: 17,
+                category: "Pohon Faktor",
+                question: "Faktorisasi prima dari bilangan <strong>$60$</strong> adalah...",
+                options: ["$2 \\times 3 \\times 5$", "$2^2 \\times 3 \\times 5$", "$2 \\times 3^2 \\times 5$", "$2^3 \\times 5$"],
+                answer: 1,
+                explanation: "$60 \\div 2 = 30$, $30 \\div 2 = 15$, $15 \\div 3 = 5$.<br>Bentuk perkalian prima $= 2 \\times 2 \\times 3 \\times 5 = 2^2 \\times 3 \\times 5$."
+            },
+            {
+                id: 18,
+                category: "FPB Pohon Faktor",
+                question: "Diketahui dua bilangan:<br>• $X = 2^3 \\times 5^2$<br>• $Y = 2^2 \\times 5^3$<br>Nilai FPB dari $X$ dan $Y$ adalah...",
+                options: ["$2^2 \\times 5^2 = 100$", "$2^3 \\times 5^3 = 1000$", "$2 \\times 5 = 10$", "$2^3 \\times 5^2 = 200$"],
+                answer: 0,
+                explanation: "Pilih faktor sekutu berpangkat terkecil:<br>• Untuk $2$: pilih $2^2$<br>• Untuk $5$: pilih $5^2$<br>$\\text{FPB} = 2^2 \\times 5^2 = 4 \\times 25 = 100$."
+            },
+
+            // Kategori 4: Metode Tabel / Sengkedan (19-24)
+            {
+                id: 19,
+                category: "Metode Tabel",
+                question: "Pada metode tabel (sengkedan), kapan sebuah angka pembagi prima dilingkari / ditandai untuk menghitung FPB?",
+                options: [
+                    "Ketika angka tersebut hanya bisa membagi salah satu bilangan",
+                    "Ketika angka tersebut bisa membagi KEDUA bilangan secara bersamaan",
+                    "Ketika angka tersebut merupakan angka terbesar di baris",
+                    "Ketika hasil baginya bernilai 1"
+                ],
+                answer: 1,
+                explanation: "Aturan Metode Tabel FPB: Angka pembagi dilingkari/ditandai HANYA jika mampu membagi semua bilangan pada baris tersebut secara serentak."
+            },
+            {
+                id: 20,
+                category: "Metode Tabel",
+                question: "Dengan metode tabel, pembagi bersama serentak dari $16$ dan $24$ yang dilingkari adalah $2, 2,$ dan $2$. Berapakah FPB-nya?",
+                options: ["$4$", "$6$", "$8$", "$12$"],
+                answer: 2,
+                explanation: "FPB diperoleh dengan mengalikan semua pembagi yang dilingkari: $2 \\times 2 \\times 2 = 8$."
+            },
+            {
+                id: 21,
+                category: "Metode Tabel",
+                question: "Dalam tabel pembagian $30$ dan $45$, angka pembagi yang dilingkari karena membagi keduanya adalah $3$ dan $5$. FPB dari $30$ dan $45$ adalah...",
+                options: ["$8$", "$15$", "$30$", "$45$"],
+                answer: 1,
+                explanation: "Kalikan pembagi serentak: $3 \\times 5 = 15$."
+            },
+            {
+                id: 22,
+                category: "Metode Tabel",
+                question: "Berapakah satu-satunya pembagi prima bersama yang dapat membagi serentak bilangan <strong>$14$ dan $21$</strong>?",
+                options: ["$2$", "$3$", "$7$", "$14$"],
+                answer: 2,
+                explanation: "$14 \\div 7 = 2$ dan $21 \\div 7 = 3$. Karena $2$ dan $3$ sudah prima & relatif prima, pembagi bersama terbesarnya adalah $7$."
+            },
+            {
+                id: 23,
+                category: "Metode Tabel",
+                question: "Hasil pembagian tabel untuk $24$ dan $36$ menghasilkan pembagi serentak (dilingkari) yaitu $2, 2,$ dan $3$. Berapakah FPB-nya?",
+                options: ["$6$", "$12$", "$24$", "$36$"],
+                answer: 1,
+                explanation: "$\\text{FPB} = 2 \\times 2 \\times 3 = 12$."
+            },
+            {
+                id: 24,
+                category: "Metode Tabel",
+                question: "Pengerjaan metode tabel dianggap selesai membagi seluruh bilangan jika pada baris paling bawah menghasilkan angka...",
+                options: ["$0$ dan $0$", "$1$ dan $1$", "$2$ dan $2$", "$10$ dan $10$"],
+                answer: 1,
+                explanation: "Proses tabel sengkedan berakhir ketika seluruh kolom bilangan sudah mencapai angka $1$ di baris paling bawah."
+            },
+
+            // Kategori 5: Soal Cerita / Aplikasi Kehidupan Nyata (25-30)
+            {
+                id: 25,
+                category: "Soal Cerita FPB",
+                question: "Siti memiliki <strong>$12$ pulpen</strong> dan <strong>$18$ pensil</strong>. Alat tulis tersebut akan dimasukkan ke dalam beberapa kantong plastik dengan jumlah pulpen dan pensil yang sama banyak di setiap kantong. Berapa <strong>kantong plastik terbanyak</strong> yang dapat dibuat Siti?",
+                options: ["$3$ kantong", "$6$ kantong", "$9$ kantong", "$12$ kantong"],
+                answer: 1,
+                explanation: "Kata kunci 'terbanyak' & 'sama banyak' menunjukkan FPB.<br>• FPB dari $12$ dan $18$ adalah $6$.<br>Jadi Siti bisa membuat <strong>$6$ kantong plastik</strong>."
+            },
+            {
+                id: 26,
+                category: "Soal Cerita FPB",
+                question: "Berdasarkan soal nomor 25 (Siti membuat $6$ kantong plastik dari $12$ pulpen dan $18$ pensil), berapa <strong>banyak pensil</strong> di dalam setiap kantong plastik?",
+                options: ["$2$ pensil", "$3$ pensil", "$4$ pensil", "$6$ pensil"],
+                answer: 1,
+                explanation: "Isi pensil per kantong = Total pensil $\\div$ Jumlah kantong<br>$= 18 \\div 6 = 3$ pensil."
+            },
+            {
+                id: 27,
+                category: "Soal Cerita FPB",
+                question: "Pak Rudi membawa <strong>$30$ kue keju</strong> dan <strong>$45$ kue cokelat</strong>. Kue-kue tersebut akan dimasukkan ke dalam kotak sama banyak tanpa sisa. Jumlah <strong>kotak terbanyak</strong> yang dibutuhkan Pak Rudi adalah...",
+                options: ["$5$ kotak", "$10$ kotak", "$15$ kotak", "$30$ kotak"],
+                answer: 2,
+                explanation: "Cari FPB dari $30$ dan $45$:<br>$30 = 2 \\times 3 \\times 5$<br>$45 = 3^2 \\times 5$<br>$\\text{FPB} = 3 \\times 5 = 15$ kotak."
+            },
+            {
+                id: 28,
+                category: "Soal Cerita FPB",
+                question: "Ada <strong>$40$ permen</strong> dan <strong>$60$ cokelat</strong> yang ingin dimasukkan ke dalam bingkisan ulang tahun sama banyak. Jika bingkisan terbanyak yang bisa dibuat adalah $20$ buah, berapakah <strong>jumlah permen</strong> di setiap bingkisan?",
+                options: ["$2$ buah", "$3$ buah", "$4$ buah", "$5$ buah"],
+                answer: 0,
+                explanation: "Jumlah permen tiap bingkisan = Total permen $\\div$ Banyak bingkisan<br>$= 40 \\div 20 = 2$ buah."
+            },
+            {
+                id: 29,
+                category: "Soal Cerita FPB",
+                question: "Ani memiliki <strong>$28$ pita merah</strong> dan <strong>$42$ pita biru</strong>. Ia ingin membuat buket hiasan dengan jumlah pita merah dan biru yang sama di setiap buket. Berapa buket <strong>terbanyak</strong> yang bisa dibuat Ani?",
+                options: ["$7$ buket", "$14$ buket", "$21$ buket", "$28$ buket"],
+                answer: 1,
+                explanation: "FPB dari $28$ dan $42$:<br>$28 = 2^2 \\times 7$<br>$42 = 2 \\times 3 \\times 7$<br>$\\text{FPB} = 2 \\times 7 = 14$ buket."
+            },
+            {
+                id: 30,
+                category: "Soal Cerita FPB",
+                question: "Paman membagikan <strong>$48$ buku tulis</strong> dan <strong>$72$ pensil warna</strong> kepada sebanyak-banyaknya anak panti asuhan sehingga tiap anak menerima bagian yang sama rata. Berapa anak yang menerima bantuan tersebut?",
+                options: ["$12$ anak", "$18$ anak", "$24$ anak", "$36$ anak"],
+                answer: 2,
+                explanation: "Mencari FPB dari $48$ dan $72$:<br>$48 = 2^4 \\times 3$<br>$72 = 2^3 \\times 3^2$<br>$\\text{FPB} = 2^3 \\times 3 = 8 \\times 3 = 24$ anak."
+            }
+        ];
+
+        // ------------------------------------------------------------------
+        // STATE MANAGEMENT & LOCAL STORAGE
+        // ------------------------------------------------------------------
+        const STORAGE_KEY = "fpb_quiz_v1_state";
+        
+        let currentState = {
+            currentIndex: 0,
+            answers: {}, // map question index -> selected option index
+        };
+
+        // Initialize App on DOM Loaded
+        document.addEventListener("DOMContentLoaded", () => {
+            loadStateFromStorage();
+            renderNavGrid();
+            renderQuestion(currentState.currentIndex);
+            updateHeaderStats();
+        });
+
+        // Load state from localStorage
+        function loadStateFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && typeof parsed === "object") {
+                        currentState.answers = parsed.answers || {};
+                        currentState.currentIndex = (parsed.currentIndex >= 0 && parsed.currentIndex < quizData.length) ? parsed.currentIndex : 0;
+                    }
+                }
+            } catch (e) {
+                console.error("Gagal membaca LocalStorage:", e);
+            }
+        }
+
+        // Save current state to localStorage
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(currentState));
+            } catch (e) {
+                console.error("Gagal menyimpan ke LocalStorage:", e);
+            }
+        }
+
+        // Reset Quiz Progress
+        function confirmResetQuiz() {
+            if (confirm("Apakah kamu yakin ingin mengulang kuis dari awal? Semua jawabanmu akan dihapus.")) {
+                currentState.answers = {};
+                currentState.currentIndex = 0;
+                saveStateToStorage();
+                renderNavGrid();
+                renderQuestion(0);
+                updateHeaderStats();
+                closeSummaryModal();
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // RENDER FUNCTIONS
+        // ------------------------------------------------------------------
+        
+        // Render 1-30 Navigation Grid
+        function renderNavGrid() {
+            const gridContainer = document.getElementById("quiz-nav-grid");
+            gridContainer.innerHTML = quizData.map((q, idx) => {
+                const isAnswered = currentState.answers.hasOwnProperty(idx);
+                const isCurrent = currentState.currentIndex === idx;
+                const userAns = currentState.answers[idx];
+                const isCorrect = isAnswered && userAns === q.answer;
+
+                let btnClass = "bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-300"; // default
+                let iconStr = idx + 1;
+
+                if (isAnswered) {
+                    if (isCorrect) {
+                        btnClass = "bg-emerald-500 text-white font-bold border-emerald-600 shadow-sm";
+                        iconStr = `${idx + 1} ✓`;
+                    } else {
+                        btnClass = "bg-rose-500 text-white font-bold border-rose-600 shadow-sm";
+                        iconStr = `${idx + 1} ✕`;
+                    }
+                }
+
+                if (isCurrent) {
+                    btnClass += " ring-4 ring-amber-400 font-extrabold scale-105 z-10";
+                }
+
+                return `
+                    <button onclick="goToQuestion(${idx})" class="nav-btn h-10 rounded-xl border flex items-center justify-center text-xs md:text-sm transition ${btnClass}">
+                        ${iconStr}
+                    </button>
+                `;
+            }).join('');
+
+            // Update badge answered count
+            const totalAnswered = Object.keys(currentState.answers).length;
+            document.getElementById("nav-status-badge").innerText = `${totalAnswered} / 30 Selesai`;
+        }
+
+        // Render Current Active Question
+        function renderQuestion(idx) {
+            currentState.currentIndex = idx;
+            saveStateToStorage();
+
+            const q = quizData[idx];
+            const isAnswered = currentState.answers.hasOwnProperty(idx);
+            const userSelectedOpt = currentState.answers[idx];
+
+            // Render Badges & Question Text
+            document.getElementById("question-number-badge").innerText = `Soal #${idx + 1}`;
+            document.getElementById("question-category-badge").innerText = q.category;
+            document.getElementById("question-index-indicator").innerText = `Soal ${idx + 1} dari ${quizData.length}`;
+            
+            const qTextEl = document.getElementById("question-text");
+            qTextEl.innerHTML = q.question;
+
+            // Render Options
+            const optionsContainer = document.getElementById("options-container");
+            optionsContainer.innerHTML = q.options.map((opt, oIdx) => {
+                let optStyle = "bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-400 hover:bg-emerald-50/50";
+                let badgeStyle = "bg-slate-100 text-slate-600";
+                let optLetter = ["A", "B", "C", "D"][oIdx];
+                let iconMarker = "";
+
+                if (isAnswered) {
+                    if (oIdx === q.answer) {
+                        // Correct Option Always Green
+                        optStyle = "bg-emerald-100 border-2 border-emerald-500 text-emerald-900 font-bold shadow-sm";
+                        badgeStyle = "bg-emerald-500 text-white";
+                        iconMarker = `<span class="text-emerald-600 font-bold text-lg">✓</span>`;
+                    } else if (oIdx === userSelectedOpt) {
+                        // Wrong Option Selected by user
+                        optStyle = "bg-rose-100 border-2 border-rose-400 text-rose-900 font-bold";
+                        badgeStyle = "bg-rose-500 text-white";
+                        iconMarker = `<span class="text-rose-600 font-bold text-lg">✕</span>`;
+                    } else {
+                        // Unselected Options when answered
+                        optStyle = "bg-slate-50 border border-slate-200 text-slate-400 opacity-60";
+                        badgeStyle = "bg-slate-200 text-slate-400";
+                    }
+                }
+
+                return `
+                    <button onclick="selectOption(${idx}, ${oIdx})" ${isAnswered ? 'disabled' : ''} class="option-btn w-full text-left p-3.5 md:p-4 rounded-2xl ${optStyle} font-semibold transition flex items-center justify-between text-sm md:text-base">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl ${badgeStyle} flex items-center justify-center text-xs font-bold shrink-0">
+                                ${optLetter}
+                            </span>
+                            <span>${opt}</span>
+                        </div>
+                        ${iconMarker}
+                    </button>
+                `;
+            }).join('');
+
+            // Render Explanation Box
+            const explanationBox = document.getElementById("explanation-box");
+            const explanationTitle = document.getElementById("explanation-title");
+            const explanationText = document.getElementById("explanation-text");
+
+            if (isAnswered) {
+                explanationBox.classList.remove("hidden");
+                const isCorrect = userSelectedOpt === q.answer;
+
+                if (isCorrect) {
+                    explanationBox.className = "rounded-2xl p-5 border-2 bg-emerald-50 border-emerald-300 text-emerald-950 space-y-2";
+                    explanationTitle.innerHTML = `<span class="text-2xl">🎉</span> Jawabanmu Benar!`;
+                } else {
+                    explanationBox.className = "rounded-2xl p-5 border-2 bg-rose-50 border-rose-300 text-rose-950 space-y-2";
+                    explanationTitle.innerHTML = `<span class="text-2xl">💡</span> Jawabanmu Kurang Tepat`;
+                }
+
+                explanationText.innerHTML = `
+                    <div class="font-bold text-sm mb-1">Pembahasan Langkah demi Langkah:</div>
+                    <div class="leading-relaxed text-sm">${q.explanation}</div>
+                `;
+            } else {
+                explanationBox.classList.add("hidden");
+            }
+
+            // Prev / Next button states
+            document.getElementById("prev-btn").disabled = (idx === 0);
+            document.getElementById("next-btn").disabled = (idx === quizData.length - 1);
+
+            // Trigger KaTeX render for math formulas inside question & explanation
+            renderMathInElement(document.getElementById("question-text"), { delimiters: [{left: "$", right: "$", display: false}] });
+            renderMathInElement(optionsContainer, { delimiters: [{left: "$", right: "$", display: false}] });
+            renderMathInElement(explanationText, { delimiters: [{left: "$", right: "$", display: false}] });
+
+            renderNavGrid();
+            updateHeaderStats();
+        }
+
+        // Option Click Handler
+        function selectOption(qIdx, optionIdx) {
+            if (currentState.answers.hasOwnProperty(qIdx)) return; // Prevents re-selection
+
+            currentState.answers[qIdx] = optionIdx;
+            saveStateToStorage();
+            renderQuestion(qIdx);
+        }
+
+        // Navigation Controls
+        function goToQuestion(idx) {
+            if (idx >= 0 && idx < quizData.length) {
+                renderQuestion(idx);
+            }
+        }
+
+        function nextQuestion() {
+            if (currentState.currentIndex < quizData.length - 1) {
+                renderQuestion(currentState.currentIndex + 1);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentState.currentIndex > 0) {
+                renderQuestion(currentState.currentIndex - 1);
+            }
+        }
+
+        // Header Stats Calculation
+        function updateHeaderStats() {
+            const answeredKeys = Object.keys(currentState.answers);
+            const totalAnswered = answeredKeys.length;
+            
+            let correctCount = 0;
+            answeredKeys.forEach(k => {
+                if (currentState.answers[k] === quizData[k].answer) {
+                    correctCount++;
+                }
+            });
+
+            // Score scaled to 100 (Each question ~3.33 pts)
+            const score = Math.round((correctCount / quizData.length) * 100);
+
+            document.getElementById("header-progress").innerText = `${totalAnswered} / ${quizData.length}`;
+            document.getElementById("header-score").innerText = `${score}`;
+        }
+
+        // ------------------------------------------------------------------
+        // SUMMARY MODAL LOGIC
+        // ------------------------------------------------------------------
+        function showSummaryModal() {
+            const answeredKeys = Object.keys(currentState.answers);
+            const totalAnswered = answeredKeys.length;
+            
+            let correctCount = 0;
+            answeredKeys.forEach(k => {
+                if (currentState.answers[k] === quizData[k].answer) {
+                    correctCount++;
+                }
+            });
+
+            const incorrectCount = totalAnswered - correctCount;
+            const unansweredCount = quizData.length - totalAnswered;
+            const score = Math.round((correctCount / quizData.length) * 100);
+
+            document.getElementById("modal-correct-count").innerText = correctCount;
+            document.getElementById("modal-incorrect-count").innerText = incorrectCount;
+            document.getElementById("modal-unanswered-count").innerText = unansweredCount;
+            document.getElementById("modal-total-score").innerText = `${score} / 100`;
+
+            let gradeLabel = "Ayo tingkatkan latihanmu! 💪";
+            if (score >= 90) gradeLabel = "🌟 Luar Biasa! Kamu Master FPB!";
+            else if (score >= 75) gradeLabel = "👍 Sangat Baik! Pemahamanmu Hebat!";
+            else if (score >= 60) gradeLabel = "🙂 Cukup Baik, terus pelajari contohnya!";
+
+            document.getElementById("modal-grade-label").innerText = gradeLabel;
+            document.getElementById("summary-modal").classList.remove("hidden");
+        }
+
+        function closeSummaryModal() {
+            document.getElementById("summary-modal").classList.add("hidden");
+        }
+    </script>
+</body>
+</html>
